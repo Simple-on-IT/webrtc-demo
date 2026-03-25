@@ -1,0 +1,328 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  background: #0f0f13;
+  color: #e0e0e0;
+  min-height: 100vh;
+}
+
+.app {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+header {
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+header h1 {
+  font-size: 28px;
+  font-weight: 600;
+  color: #fff;
+  margin-bottom: 8px;
+}
+
+.room-info {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: 14px;
+  color: #888;
+}
+
+.room-info code {
+  background: #1e1e2a;
+  padding: 4px 10px;
+  border-radius: 6px;
+  color: #a78bfa;
+  font-family: 'Consolas', monospace;
+}
+
+main {
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  gap: 20px;
+}
+
+/* Video */
+.video-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.videos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.video-box {
+  position: relative;
+  background: #1a1a24;
+  border-radius: 12px;
+  overflow: hidden;
+  aspect-ratio: 4/3;
+  border: 1px solid #2a2a3a;
+}
+
+.video-box video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.video-label {
+  position: absolute;
+  bottom: 8px;
+  left: 10px;
+  font-size: 12px;
+  background: rgba(0, 0, 0, 0.6);
+  padding: 3px 8px;
+  border-radius: 4px;
+  color: #ccc;
+}
+
+.controls {
+  display: flex;
+  justify-content: center;
+}
+
+/* Buttons */
+.btn {
+  padding: 10px 24px;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.2s;
+  color: #fff;
+  background: #3b3b50;
+}
+
+.btn:hover {
+  background: #4a4a65;
+}
+
+.btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.btn-start {
+  background: #22c55e;
+}
+
+.btn-start:hover {
+  background: #16a34a;
+}
+
+.btn-end {
+  background: #ef4444;
+}
+
+.btn-end:hover {
+  background: #dc2626;
+}
+
+.btn-copy {
+  padding: 4px 12px;
+  font-size: 12px;
+  background: #2a2a3a;
+}
+
+/* Sidebar */
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Stats */
+.stats {
+  background: #1a1a24;
+  border: 1px solid #2a2a3a;
+  border-radius: 12px;
+  padding: 16px;
+}
+
+.stats h3 {
+  font-size: 14px;
+  color: #888;
+  font-weight: 500;
+  margin-bottom: 12px;
+}
+
+.stats-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: 14px;
+}
+
+.stats-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.stats-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.stats-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  font-family: 'Consolas', monospace;
+}
+
+.stats-row span:first-child {
+  color: #888;
+}
+
+.stats-row span:last-child {
+  color: #a78bfa;
+}
+
+/* Chat */
+.chat {
+  background: #1a1a24;
+  border: 1px solid #2a2a3a;
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 200px;
+}
+
+.chat h3 {
+  font-size: 14px;
+  color: #888;
+  font-weight: 500;
+  margin-bottom: 10px;
+}
+
+.chat-log {
+  flex: 1;
+  overflow-y: auto;
+  margin-bottom: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 250px;
+}
+
+.chat-empty {
+  color: #555;
+  font-size: 13px;
+  text-align: center;
+  padding: 20px 0;
+}
+
+.chat-msg {
+  font-size: 13px;
+  padding: 4px 0;
+}
+
+.chat-msg.own .chat-author {
+  color: #22c55e;
+}
+
+.chat-msg.peer .chat-author {
+  color: #a78bfa;
+}
+
+.chat-author {
+  font-weight: 600;
+}
+
+.chat-input {
+  display: flex;
+  gap: 8px;
+}
+
+.chat-input input {
+  flex: 1;
+  padding: 8px 12px;
+  background: #0f0f13;
+  border: 1px solid #2a2a3a;
+  border-radius: 6px;
+  color: #e0e0e0;
+  font-size: 13px;
+  outline: none;
+}
+
+.chat-input input:focus {
+  border-color: #a78bfa;
+}
+
+.chat-input .btn {
+  padding: 8px 16px;
+  font-size: 13px;
+}
+
+@media (max-width: 768px) {
+  .app {
+    padding: 12px;
+  }
+
+  header h1 {
+    font-size: 20px;
+    margin-bottom: 4px;
+  }
+
+  .room-info {
+    flex-wrap: wrap;
+    font-size: 12px;
+  }
+
+  main {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .videos {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .video-box {
+    aspect-ratio: 4/3;
+  }
+
+  .controls {
+    position: sticky;
+    bottom: 12px;
+    z-index: 10;
+  }
+
+  .sidebar {
+    gap: 12px;
+  }
+
+  .stats,
+  .chat {
+    padding: 12px;
+  }
+
+  .chat-log {
+    max-height: 150px;
+  }
+}
