@@ -1,7 +1,6 @@
 {
   "permissions": {
     "allow": [
-      "Bash(npx @nestjs/cli new server --package-manager npm --skip-git --skip-install)",
       "Bash(npm install:*)",
       "Bash(npx create-vite:*)",
       "Bash(npx tsc:*)",

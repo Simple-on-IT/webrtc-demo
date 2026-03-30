@@ -1,7 +1,15 @@
 import { useEffect, useRef, useState, useCallback } from 'react';
 import { io, Socket } from 'socket.io-client';
 
-const STUN_SERVERS = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] };
+const iceServers: RTCIceServer[] = [{ urls: 'stun:stun.l.google.com:19302' }];
+if (import.meta.env.VITE_TURN_URL) {
+  iceServers.push({
+    urls: import.meta.env.VITE_TURN_URL,
+    username: import.meta.env.VITE_TURN_USERNAME,
+    credential: import.meta.env.VITE_TURN_CREDENTIAL,
+  });
+}
+const ICE_SERVERS = { iceServers };
 const SERVER_URL = window.location.origin;
 
 function createFallbackStream(): MediaStream {
@@ -55,21 +63,26 @@ export function useWebRTC(roomId: string) {
   const prevBytesRef = useRef<{ bytes: number; time: number }>({ bytes: 0, time: 0 });
   const streamRef = useRef<MediaStream | null>(null);
 
-  const cleanup = useCallback(() => {
+  const resetPeer = useCallback(() => {
     if (statsIntervalRef.current) clearInterval(statsIntervalRef.current);
     dcRef.current?.close();
     pcRef.current?.close();
-    streamRef.current?.getTracks().forEach((t) => t.stop());
     pcRef.current = null;
     dcRef.current = null;
-    streamRef.current = null;
-    setLocalStream(null);
     setRemoteStream(null);
     setStats(null);
-    setConnectionState('idle');
-    setMessages([]);
+    setConnectionState('waiting');
     prevBytesRef.current = { bytes: 0, time: 0 };
   }, []);
+
+  const cleanup = useCallback(() => {
+    resetPeer();
+    streamRef.current?.getTracks().forEach((t) => t.stop());
+    streamRef.current = null;
+    setLocalStream(null);
+    setConnectionState('idle');
+    setMessages([]);
+  }, [resetPeer]);
 
   const pollStats = useCallback(() => {
     statsIntervalRef.current = window.setInterval(async () => {
@@ -122,16 +135,13 @@ export function useWebRTC(roomId: string) {
 
   const createPeerConnection = useCallback(
     (stream: MediaStream, socket: Socket) => {
-      const pc = new RTCPeerConnection(STUN_SERVERS);
+      const pc = new RTCPeerConnection(ICE_SERVERS);
       pcRef.current = pc;
 
       stream.getTracks().forEach((track) => pc.addTrack(track, stream));
 
-      const remote = new MediaStream();
-      setRemoteStream(remote);
-
       pc.ontrack = (e) => {
-        e.streams[0]?.getTracks().forEach((track) => remote.addTrack(track));
+        if (e.streams[0]) setRemoteStream(e.streams[0]);
       };
 
       pc.onicecandidate = (e) => {
@@ -171,7 +181,7 @@ export function useWebRTC(roomId: string) {
     let stream: MediaStream;
     try {
       stream = await navigator.mediaDevices.getUserMedia({
-        video: { width: 640, height: 480 },
+        video: { width: { ideal: 640 }, height: { ideal: 480 } },
         audio: false,
       });
     } catch (err) {
@@ -221,7 +231,7 @@ export function useWebRTC(roomId: string) {
     });
 
     socket.on('peer-left', () => {
-      cleanup();
+      resetPeer();
     });
 
     socket.on('connect', () => {
@@ -232,7 +242,7 @@ export function useWebRTC(roomId: string) {
     socket.on('connect_error', (err) => {
       console.error('[WebRTC] Socket connect error:', err.message);
     });
-  }, [roomId, createPeerConnection, setupDataChannel, cleanup, pollStats]);
+  }, [roomId, createPeerConnection, setupDataChannel, resetPeer, pollStats]);
 
   const hangUp = useCallback(() => {
     socketRef.current?.disconnect();

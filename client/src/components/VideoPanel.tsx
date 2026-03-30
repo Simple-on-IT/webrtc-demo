@@ -40,7 +40,7 @@ export function VideoPanel({
           <span className="video-label">Вы</span>
         </div>
         <div className="video-box">
-          <video ref={remoteRef} autoPlay playsInline />
+          <video ref={remoteRef} autoPlay muted playsInline />
           <span className="video-label">Собеседник</span>
         </div>
       </div>

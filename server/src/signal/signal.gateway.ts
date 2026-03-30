@@ -24,11 +24,10 @@ export class SignalGateway implements OnGatewayDisconnect, OnGatewayConnection {
   }
 
   @SubscribeMessage('join-room')
-  handleJoin(
-    @ConnectedSocket() client: Socket,
-    @MessageBody() roomId: string,
-  ) {
-    this.logger.log(`Client ${client.id} joining room: "${roomId}" (type: ${typeof roomId})`);
+  handleJoin(@ConnectedSocket() client: Socket, @MessageBody() roomId: string) {
+    this.logger.log(
+      `Client ${client.id} joining room: "${roomId}" (type: ${typeof roomId})`,
+    );
     client.join(roomId);
     client.data.roomId = roomId;
 
@@ -37,7 +36,9 @@ export class SignalGateway implements OnGatewayDisconnect, OnGatewayConnection {
     this.logger.log(`Room "${roomId}" now has ${size} clients`);
 
     if (room && room.size === 2) {
-      this.logger.log(`Room "${roomId}" is full — sending ready to first client`);
+      this.logger.log(
+        `Room "${roomId}" is full — sending ready to first client`,
+      );
       client.to(roomId).emit('ready');
     }
   }
